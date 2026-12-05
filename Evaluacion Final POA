@@ -1,0 +1,57 @@
+#Evaluacion Final POA
+#tarea-5 Final 
+#estudiante: Julian Eduardo Zamora Ladino
+#cc: 1016038516
+def calcular_precio_final(precio_base: float,categoria: str,categoria_objetivo: str,umbral_precio: float,porcentaje_descuento: float = 0.15,) -> float:
+    """Calcula el precio final de un producto si cumple categoría y umbral."""
+    cumple_categoria = categoria.strip().lower() == categoria_objetivo.strip().lower()
+    supera_umbral = precio_base > umbral_precio
+    if cumple_categoria and supera_umbral:
+        precio_final = precio_base * (1 - porcentaje_descuento)
+    else:
+        precio_final = precio_base
+    return round(precio_final, 2)
+def solicitar_umbral_precio() -> float:
+    """Solicita y valida el umbral de precio ingresado por el usuario."""
+    while True:
+        entrada = input("Ingresa el umbral de precio base (ej. 30000): ").strip()
+        entrada = entrada.replace(",", ".")
+        try:
+            umbral = float(entrada)
+            if umbral < 0:
+                print("El umbral no puede ser negativo. Intenta de nuevo.")
+                continue
+            return umbral
+        except ValueError:
+            print("Entrada no válida. Escribe un valor numérico (ej. 25000 o 25000.50).")
+def procesar_menu(
+    menu: list[list], categoria_objetivo: str, umbral_precio: float) -> None:
+    """Recorre la matriz del menú y muestra el precio base y final."""
+    print(f"\nPromoción activa -> Categoría: '{categoria_objetivo}' | Umbral: > ${umbral_precio:,.2f}\n")
+    print(f"{'Producto':<25} {'Precio Base':>14} {'Precio Final':>14} {'Estado'}")
+    print("-" * 72)
+    for producto in menu:
+        nombre, categoria, precio_base = producto
+        precio_final = calcular_precio_final(
+            precio_base=precio_base,
+            categoria=categoria,
+            categoria_objetivo=categoria_objetivo,
+            umbral_precio=umbral_precio,
+        )
+        aplico_promo = "15% OFF" if precio_final < precio_base else "Sin promo"
+        print(f"{nombre:<25} ${precio_base:>13,.2f} ${precio_final:>13,.2f}  {aplico_promo}")
+#Matriz del menú del restaurante
+menu_restaurante = [
+    ["Hamburguesa Doble Carne", "Platos Fuertes", 34000],
+    ["Picada Mixta", "Platos Fuertes", 50000],
+    ["Patacones con ahogao", "Entradas", 10000],
+    ["Limonada de Limón", "Bebidas", 9500],
+    ["Jugo Natural Jarra", "Bebidas", 15000],
+    ["brownie con helado", "Postres", 8500],
+    ["lasagna de carne y pollo", "Platos Fuertes", 28000],
+    ["Cerveza Artesanal", "Bebidas", 5000],
+]
+CATEGORIA_OBJETIVO = "Platos Fuertes"
+umbral_precio = solicitar_umbral_precio()
+# 3. Ejecución
+procesar_menu(menu_restaurante, CATEGORIA_OBJETIVO, umbral_precio)
